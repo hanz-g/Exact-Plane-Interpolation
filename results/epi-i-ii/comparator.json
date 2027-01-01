@@ -1,0 +1,13 @@
+{
+  "challenge_module": "Comparator.I_II.Challenge",
+  "solution_module": "EPI.I_II.Explicit",
+  "theorem_names": [
+    "EPI.I_II.simultaneous_explicit"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

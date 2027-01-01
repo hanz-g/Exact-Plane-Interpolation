@@ -1,0 +1,71 @@
+import EPIPaperISexticOriginalCobleActualEiPhysicalNormalLocalPrescribedFrameValue
+
+/-! The original full local normal assertion, using the actual
+chosen old α*C² unit and separately verified physical frame value.
+No old held-existential specialization. -/
+noncomputable section
+namespace EPIPaperISexticProj.E0AlgebraicSpecialization
+open EPIPaperISexticProj AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite Scheme.Modules BiranII
+open EPI.ActualSiteTensorSection EPI.ActualOpenModuleFrame EPI.ActualPullbackOpenFrame EPI.ActualIdealRegularFrame
+open EPI.ActualNativePulledIdealGeneratorFrameBasis EPI.ActualNativeRegularIdealPullback
+open EPIPaperI.CobleSecondBlowupChart
+open EPI.ActualNativeRestrictedCommonFrame EPI.ActualNativePulledFrameUnit EPI.ActualNativeAmbientHomCoefficientOverlap
+open scoped AlgebraicGeometry
+set_option autoImplicit false
+set_option maxRecDepth 4096
+universe u
+attribute [local instance] MvPolynomial.gradedAlgebra
+variable (K : Type u) [Field K] [CharZero K] [IsAlgClosed K]
+private abbrev v := originalCobleDVRActualEulerCechArc K
+private abbrev A₀ := originalCobleDVRActualEulerChosenFrame K
+private abbrev Q := originalCobleDVRActualEulerChosenFiniteOrdered K
+private abbrev U := originalCobleDVRActualGammaAFrameUnitOpen K (A₀ K)
+private abbrev S₂ := OriginalCobleDVRSecondGlobalRees K (v K)
+private abbrev S := OriginalCobleGluedOldArm K
+private abbrev T := originalCobleDVRSecondOldAmbientGPairAffineOpen K (v K)
+  (originalCobleDVRActualGammaAFiniteCentralPair K (A₀ K) (Q K))
+private abbrev j := originalCobleDVRSecondActualOldAmbientInclusion K (v K)
+private abbrev π := originalCobleDVRSecondGlobalProjection K (v K)
+private abbrev α := originalCobleDVRActualGammaAFrameUnitSection K (A₀ K) (A₀ K).α
+private abbrev C (i : Fin 10) := OriginalCobleActualEiWeightedChart K (v K) i
+private abbrev V (i : Fin 10) (r : C K i) := j K ⁻¹ᵁ r.A.val
+private abbrev hR (i : Fin 10) (r : C K i) (hT : r.A.val≤(T K).val) :=
+  original_coble_actual_Ei_physical_normal_first_open K i r hT
+private abbrev hP (i : Fin 10) (r : C K i) (hT : r.A.val≤(T K).val) :=
+  (original_coble_actual_old_cofinal_preimage_of_first_open K (v K) (U K) r.A.val (hR K i r hT)).trans
+    (originalCobleDVRActualGammaAOldImageInPlaneFrame K (A₀ K))
+
+private abbrev J := originalCobleOldExceptionalIdeal K
+private abbrev N := originalCobleDVRSecondActualOldAmbientIdeal K (v K)
+private abbrev W₀ := (originalCobleDVRSecondGlobalWToSecond K (v K)).ker
+private abbrev G₀ := originalCobleStrictTransformIdeal K
+private abbrev u₀ := originalCobleDVRActualGammaAFrameUnitSection K (A₀ K)
+  (originalCobleDVRActualGammaAFrameNativeRadius K)
+private abbrev O (X : Scheme.{u}) : X.Modules := SheafOfModules.unit X.ringCatSheaf
+private abbrev E (i : Fin 10) := OriginalCobleGluedOldUnderlyingExceptionalFibre K (originalCobleFinTenOrder i)
+private abbrev p₀ := originalCobleGluedOldProjection K
+private abbrev l (i : Fin 10) := pullback.fst (p₀ K) (originalCobleGluedOldMarkedPlaneFieldPoint K (originalCobleFinTenOrder i))
+private abbrev f (i : Fin 10) := originalCobleActualEiToSecond K (v K) i
+private abbrev W (i : Fin 10) (r : C K i) := f K i ⁻¹ᵁ r.A.val
+private abbrev J₂ := originalCobleDVRSecondPulledFirstExceptionalIdeal K (v K)
+private abbrev Z (i : Fin 10) := originalCobleOldGammaExceptionalUnion K i
+private abbrev z (i : Fin 10) := originalCobleOldGammaExceptionalUnionInclusion K i
+private abbrev D (i : Fin 10) := originalCobleOldGammaTwiceExceptionalIdeal K i
+private abbrev L (i : Fin 10) : (E K i).Modules := (Scheme.Modules.pullback (l K i)).obj (G₀ K).sheaf
+private abbrev N₀ : (S K).Modules := (Scheme.Modules.pullback (j K)).obj (N K).sheaf
+private abbrev N' (i : Fin 10) : (E K i).Modules := (Scheme.Modules.pullback (l K i)).obj (N₀ K)
+private abbrev H (i : Fin 10) : (E K i).Modules := (Scheme.Modules.pullback (l K i)).obj ((J K)^2).sheaf
+
+theorem original_coble_actual_Ei_physical_normal_local_frame_value
+    (G : OriginalCobleActualEulerPhysicalCommonData K) (i : Fin 10)
+    (F : OriginalCobleEiPhysicalCubicCalibrationData K (v K) i)
+    (r : C K i) (hT : r.A.val≤(T K).val)
+    (hOld : V K i r≤originalCobleOldEiCubicContactNeighbourhood K i F.c)
+    (hr : r.radius=(S₂ K).presheaf.map (homOfLE hT).op G.radius)
+    (hw : r.oldEquation=(S₂ K).presheaf.map (homOfLE hT).op G.oldEquation) :
+    OriginalCobleActualEiPhysicalNormalLocalFrameAssertion K i F r hT := by
+  exact ⟨originalCobleActualEiPhysicalNormalLocalProductUnit K i F.c r hT hOld,
+    original_coble_actual_Ei_physical_normal_local_product_unit_value K i F.c r hT hOld,
+    original_coble_actual_Ei_physical_normal_local_prescribed_frame_value K G i F r hT hOld hr hw⟩
+
+end EPIPaperISexticProj.E0AlgebraicSpecialization

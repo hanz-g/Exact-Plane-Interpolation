@@ -1,0 +1,77 @@
+import EPIActualNativeLinearHomFrame
+import EPIActualOpenModuleCompatibleBasis
+
+/-! Literal ambient section underlying the previously constructed
+native local Hom frame, and its restriction through the genuine
+over-open native restriction comparison. -/
+noncomputable section
+namespace EPI.ActualOpenDualFrame
+open AlgebraicGeometry CategoryTheory Opposite TopologicalSpace
+open AlgebraicGeometry.Scheme.Modules EPI.ActualOpenModuleFrame
+open scoped AlgebraicGeometry
+set_option autoImplicit false
+universe u
+variable {X : Scheme.{u}} (A B : X.Modules)
+
+private abbrev O (Y : Scheme.{u}) : Y.Modules := SheafOfModules.unit Y.ringCatSheaf
+private abbrev H := nativeLinearHomModuleSheaf A B
+
+abbrev nativeLinearHomFrameSection (U : X.Opens)
+    (a : O U.toScheme ≅ A.restrict U.ι) (b : O U.toScheme ≅ B.restrict U.ι) :
+    Γ(H A B,U) :=
+  (nativeLinearHomModuleSectionsEquiv A B U).symm (a.inv ≫ b.hom)
+
+theorem native_linearHom_frame_ambient_section (U : X.Opens)
+    (a : O U.toScheme ≅ A.restrict U.ι) (b : O U.toScheme ≅ B.restrict U.ι) :
+    ambientCompatibleFrameSection (H A B) U (nativeLinearHomFrame A B U a b) =
+      nativeLinearHomFrameSection A B U a b := by
+  let M := H A B
+  let s := nativeLinearHomFrameSection A B U a b
+  have hIso : (nativeLinearHomFrame A B U a b).hom = frameHom M U s := rfl
+  change nativeOpenTopLinearEquiv M U ((M.restrict U.ι).unitHomEquivTop
+    (nativeLinearHomFrame A B U a b).hom) = s
+  rw [hIso]
+  change nativeOpenTopLinearEquiv M U ((M.restrict U.ι).unitHomEquivTop
+    ((M.restrict U.ι).unitHomEquivTop.symm (restrictedBasisSection M U s))) = s
+  rw [Equiv.apply_symm_apply]
+  let i : U ⟶ U.ι ''ᵁ (⊤ : U.toScheme.Opens) := eqToHom U.ι_image_top.symm
+  let j : U.ι ''ᵁ (⊤ : U.toScheme.Opens) ⟶ U := homOfLE (U.ι_image_le ⊤)
+  change M.presheaf.map i.op (M.presheaf.map j.op s) = s
+  have h : i ≫ j = 𝟙 U := Subsingleton.elim _ _
+  rw [← ConcreteCategory.comp_apply, ← Functor.map_comp, ← op_comp, h]
+  exact ConcreteCategory.congr_hom (M.presheaf.map_id (op U)) s
+
+theorem native_linearHom_frame_section_is_basis (U : X.Opens)
+    (a : O U.toScheme ≅ A.restrict U.ι) (b : O U.toScheme ≅ B.restrict U.ι)
+    (V : X.Opens) (hV : V ≤ U) :
+    Function.Bijective fun r : Γ(X,V) =>
+      r • (H A B).presheaf.map (homOfLE hV).op (nativeLinearHomFrameSection A B U a b) := by
+  rw [← native_linearHom_frame_ambient_section A B U a b]
+  exact ambientCompatibleFrameSection_bijective _ _ (nativeLinearHomFrame A B U a b) V hV
+
+theorem native_linearHom_frame_section_restrict {U V : X.Opens} (f : V ⟶ U)
+    (a : O U.toScheme ≅ A.restrict U.ι) (b : O U.toScheme ≅ B.restrict U.ι) :
+    (H A B).presheaf.map f.op (nativeLinearHomFrameSection A B U a b) =
+      nativeLinearHomFrameSection A B V (restrictNativeFrame A f a) (restrictNativeFrame B f b) := by
+  let i := X.homOfLE (leOfHom f)
+  let R := restrictFunctor i
+  let cA := nativeOpenRestrictComparison A f
+  let cB := nativeOpenRestrictComparison B f
+  let u := restrictUnitIso i
+  change nativeOpenHomRestrict A B f (a.inv ≫ b.hom) =
+    (restrictNativeFrame A f a).inv ≫ (restrictNativeFrame B f b).hom
+  change cA.inv ≫ R.map (a.inv ≫ b.hom) ≫ cB.hom =
+    (cA.inv ≫ R.map a.inv ≫ u.hom) ≫ (u.inv ≫ R.map b.hom ≫ cB.hom)
+  rw [Functor.map_comp]
+  calc
+    _ = cA.inv ≫ R.map a.inv ≫ R.map b.hom ≫ cB.hom :=
+      congrArg (fun k => cA.inv ≫ k) (Category.assoc (R.map a.inv) (R.map b.hom) cB.hom)
+    _ = cA.inv ≫ R.map a.inv ≫ u.hom ≫ u.inv ≫ R.map b.hom ≫ cB.hom :=
+      congrArg (fun k => cA.inv ≫ R.map a.inv ≫ k)
+        (u.hom_inv_id_assoc (R.map b.hom ≫ cB.hom)).symm
+    _ = _ :=
+      ((Category.assoc cA.inv (R.map a.inv ≫ u.hom) (u.inv ≫ R.map b.hom ≫ cB.hom)).trans
+        (congrArg (fun k => cA.inv ≫ k)
+          (Category.assoc (R.map a.inv) u.hom (u.inv ≫ R.map b.hom ≫ cB.hom)))).symm
+
+end EPI.ActualOpenDualFrame

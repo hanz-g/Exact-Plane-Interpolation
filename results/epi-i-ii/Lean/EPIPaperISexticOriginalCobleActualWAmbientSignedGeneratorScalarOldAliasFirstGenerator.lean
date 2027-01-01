@@ -1,0 +1,5 @@
+import EPIPaperISexticOriginalCobleActualWAmbientSignedGeneratorScalarOldAliasKernelSetup
+open Lean Lean.Elab.Command
+namespace EPIPaperISexticProj.E0AlgebraicSpecialization
+run_cmd liftTermElabM do admitStage11OldAliasLeaf 1
+end EPIPaperISexticProj.E0AlgebraicSpecialization

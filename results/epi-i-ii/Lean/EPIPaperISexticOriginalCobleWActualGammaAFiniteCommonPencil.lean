@@ -1,0 +1,62 @@
+import EPIPaperISexticOriginalCobleWGammaAFiniteArbitraryRowConormal
+import EPIPaperISexticOriginalCobleWActualMixedAxisRowPencil
+
+/-! The actual finite chosen reference row is literally the same common
+Gamma_A native normalized pencil. Arbitrary chosen lifts have its
+same conormal class after restricting to any physical first-affine. -/
+noncomputable section
+namespace EPIPaperISexticProj.E0AlgebraicSpecialization
+open EPIPaperISexticProj AlgebraicGeometry CategoryTheory BiranII
+open EPIPaperI.CobleSecondBlowupChart
+open scoped AlgebraicGeometry
+set_option autoImplicit false
+universe u
+attribute [local instance] MvPolynomial.gradedAlgebra
+variable (K : Type u) [Field K] [CharZero K] [IsAlgClosed K]
+private abbrev v := originalCobleDVRActualEulerCechArc K
+private abbrev Y := originalCobleDVRFirstGlued K (v K)
+private abbrev D := OriginalCobleDVRActualGammaAEulerFrameData K
+private abbrev U (A : D K) := originalCobleDVRActualGammaAFrameUnitOpen K A
+private abbrev I (V : (Y K).affineOpens) := (originalCobleDVRSecondCenter K (v K)).ideal V
+private abbrev ρ {U V : (Y K).affineOpens} (h : V≤U) := (originalCobleDVRSecondAffineRestriction K (v K) h).hom
+private abbrev L (A : D K) (V : (Y K).affineOpens) (h : V≤U K A) :=
+  originalCobleDVRActualGammaAFrameCommonSection K A V h
+private abbrev τ := originalCobleDVRActualGammaAFrameNativeTau K
+private abbrev g (A : D K) := A.α*A.g+A.b*τ K
+
+theorem original_Coble_W_actual_GammaA_finite_reference_is_common_pencil
+    (A : D K) (Q : OriginalCobleDVRActualGammaAFiniteEulerOrderedData K A) (i : Fin 2) (V : (Y K).affineOpens) (h : V≤U K A) :
+    ρ K h (originalCobleWGammaAFiniteReferenceRow K A Q i).val=originalCobleWActualGammaACommonPencil K A false i V h := by
+  let y := originalCobleDVRActualGammaAFrameUnitSection K A A.y
+  let δ := (ρ K h y)^2
+  let t := originalCobleDVRSecondAffineTau K (v K) V
+  let G := L K A V h (g K A)
+  have ht : ρ K h Q.t.val=t :=
+    (congrArg (ρ K h) Q.ht).trans (originalCobleDVRSecondAffineTau_actual_restriction K (v K) h)
+  have hG : ρ K h Q.s.val=G := congrArg (ρ K h) Q.hs
+  by_cases hi : i=0
+  · have hRef : (originalCobleWGammaAFiniteReferenceRow K A Q i).val=Q.s.val := by
+      simp [originalCobleWGammaAFiniteReferenceRow,hi]
+    have hP : originalCobleWActualGammaACommonPencil K A false i V h=G := by
+      change nativeEulerNormalizedPencilRow false i t G 1 0 δ=_
+      simp [nativeEulerNormalizedPencilRow,hi]
+    exact (congrArg (ρ K h) hRef).trans (hG.trans hP.symm)
+  · have hRef : (originalCobleWGammaAFiniteReferenceRow K A Q i).val=Q.t.val+y^2*Q.s.val := by
+      simp [originalCobleWGammaAFiniteReferenceRow,hi,originalCobleDVRActualGammaAFiniteCorrectedNativeRow,finiteEulerNativeRow,y]
+    have hMap : ρ K h (Q.t.val+y^2*Q.s.val)=t+δ*G :=
+      (map_add (ρ K h) _ _).trans (congrArg₂ (·+·) ht
+        ((map_mul (ρ K h) _ _).trans (congrArg₂ (·*·) (map_pow (ρ K h) y 2) hG)))
+    have hP : originalCobleWActualGammaACommonPencil K A false i V h=t+δ*G := by
+      change nativeEulerNormalizedPencilRow false i t G 1 0 δ=_
+      simp [nativeEulerNormalizedPencilRow,hi]
+    exact (congrArg (ρ K h) hRef).trans (hMap.trans hP.symm)
+
+theorem original_Coble_W_actual_GammaA_finite_arbitrary_row_same_common_pencil
+    (A : D K) (Q : OriginalCobleDVRActualGammaAFiniteEulerOrderedData K A) (i : Fin 2) (R : OriginalCobleWActualGammaARow K A Q i)
+    (V : (Y K).affineOpens) (h : V≤U K A) :
+    ρ K h R.index.val-originalCobleWActualGammaACommonPencil K A false i V h∈(I K V)^2 :=
+  (congrArg (fun z => ρ K h R.index.val-z∈(I K V)^2)
+    (original_Coble_W_actual_GammaA_finite_reference_is_common_pencil K A Q i V h)).mp
+      (original_Coble_W_actual_GammaA_finite_arbitrary_row_conormal_restrict K A Q i R V h)
+
+end EPIPaperISexticProj.E0AlgebraicSpecialization

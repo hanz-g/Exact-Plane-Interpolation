@@ -1,0 +1,15 @@
+import BiranIIPhysicalGenericTerminalLocalPackOuterGroundWitnessType
+import BiranIIPhysicalGenericTerminalLocalPackOuterLineWitness
+
+/-! Recover rZ on the same scheme while retaining the central and inner data. -/
+namespace BiranII.PhysicalGenericTerminalLocalPackOuterGroundWitness
+open Lean Lean.Elab Lean.Elab.Command
+open BiranII.PhysicalGenericTerminalNamedRawOneWitness
+set_option autoImplicit false
+run_cmd do
+  emitRawOneWitness
+    `BiranII.PhysicalGenericTerminalLocalPackOuterGroundWitness.actual_terminal_pack_outer_ground_witness
+    ``BiranII.PhysicalGenericTerminalLocalPackOuterGroundWitnessType.actual_terminal_raw_outer_ground_witness_type
+    `rZ
+    ``BiranII.PhysicalGenericTerminalLocalPackOuterLineWitness.actual_terminal_pack_outer_line_witness
+end BiranII.PhysicalGenericTerminalLocalPackOuterGroundWitness

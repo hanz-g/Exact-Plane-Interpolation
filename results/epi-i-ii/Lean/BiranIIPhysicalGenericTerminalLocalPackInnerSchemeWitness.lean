@@ -1,0 +1,15 @@
+import BiranIIPhysicalGenericTerminalLocalPackInnerSchemeWitnessType
+import BiranIIPhysicalGenericTerminalLocalPackPenultimateInnerWitness
+
+/-! Recover Bsel with rB and Mlocal fixed. -/
+namespace BiranII.PhysicalGenericTerminalLocalPackInnerSchemeWitness
+open Lean Lean.Elab Lean.Elab.Command
+open BiranII.PhysicalGenericTerminalNamedRawOneWitness
+set_option autoImplicit false
+run_cmd do
+  emitRawOneWitness
+    `BiranII.PhysicalGenericTerminalLocalPackInnerSchemeWitness.actual_terminal_pack_inner_scheme_witness
+    ``BiranII.PhysicalGenericTerminalLocalPackInnerSchemeWitnessType.actual_terminal_raw_inner_scheme_witness_type
+    `Bsel
+    ``BiranII.PhysicalGenericTerminalLocalPackPenultimateInnerWitness.actual_terminal_pack_penultimate_inner_witness
+end BiranII.PhysicalGenericTerminalLocalPackInnerSchemeWitness

@@ -1,0 +1,355 @@
+import BiranIIOriginalSecondSelectedCentralWeightedPrescribedVerticalJets
+import BiranIIOriginalSecondSelectedStrictWeightedLine
+import BiranIIOriginalSecondSelectedFixedMarkedLayerMaps
+import BiranIINativeCentralFixedOuterDerivedCorner
+import BiranIIOriginalSecondSelectedVerticalPrescribedGammaJets
+/-! Actual original §2.1 and degree zero of §3 over the selected field k.
+This is the same D₀ / horizontal / vertical tensor L pulled to the exact
+selected K→k fiber; no other component of Spec K enters the equalizer. -/
+namespace BiranII.OriginalSecondSelectedCentralDerivedLocalData
+open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
+open BiranII.OriginalSurfaceAffineZeroMark BiranII.OriginalSurfaceAffineParameterOpen
+open BiranII.OriginalFirstPhysicalRosterEntry BiranII.OriginalFirstPhysicalSigmaRoster
+open BiranII.OriginalFirstPhysicalSigmaGoodOpenMarks
+open BiranII.OriginalFirstPhysicalSigmaRosterGoodOpen
+open BiranII.OriginalGluedSelectedZeroFiberMark
+open scoped AlgebraicGeometry
+set_option autoImplicit false
+noncomputable section
+universe u w
+
+variable {k R : Type u} [Field k] [CommRing R] {Y : Scheme.{u}}
+variable (π : Y ⟶ Spec (CommRingCat.of k))
+variable {ι : Type w} [Finite ι]
+variable (p : ι → (Spec (CommRingCat.of k) ⟶ Y))
+variable (hbase : ∀ i, p i ≫ π = 𝟙 (Spec (CommRingCat.of k)))
+variable (A : ι → Type u) [∀ i, CommRing (A i)] [∀ i, Algebra k (A i)]
+variable (v : ∀ i, Spec (CommRingCat.of (A i)) ⟶ Y) [∀ i, IsOpenImmersion (v i)]
+variable (hv : ∀ i, v i ≫ π = Spec.map (CommRingCat.ofHom (algebraMap k (A i))))
+variable (I : (pullback π (originalParameterProjection k)).IdealSheafData)
+
+variable (hI : I = ⨅ i, (BiranII.OriginalFiniteSurfaceCenterOnOwnChart.originalSurfaceZeroRosterMark (π := π) (p := p) (hbase := hbase) i).ker)
+variable (avoid : ∀ i l, l ≠ i → Disjoint (Set.range (v i)) (Set.range (p l)))
+variable (owns : ∀ i, Set.range (p i) ⊆ Set.range (v i))
+
+variable [Algebra k R]
+
+open BiranII.OriginalFirstGluedRelativeGraphSection
+local notation "Pu" => (originalGluedFirstToParameter (π := π) (A := A) (v := v) (hv := hv) (I := I)
+      (p := p) (hbase := hbase) (hI := hI) (avoid := avoid) (owns := owns))
+local notation "mu" t:arg => (originalGluedCommonParameter (k := k) t)
+local notation "Entry" => (OriginalFirstPhysicalRosterEntry (π := π) (A := A) (v := v) (hv := hv) (I := I)
+      (p := p) (hbase := hbase) (owns := owns))
+
+
+universe w'
+variable {Marks : ι → Type w'}
+
+private abbrev physicalSecondReesBase (R : Type u) [CommRing R] : Scheme.{u} :=
+  Spec (CommRingCat.of R)
+
+local notation "q" => (originalFirstPhysicalSigmaOpenMark (π := π) (A := A) (v := v)
+  (hv := hv) (I := I) (p := p) (hbase := hbase) (hI := hI) (avoid := avoid) (owns := owns))
+
+
+
+
+open BiranII.OriginalPrincipalRatioGraph
+open BiranII.OriginalFirstPhysicalSecondOwnMarkSplit
+
+open BiranII.OriginalFirstPhysicalSecondAffineRees
+
+open BiranII.OriginalFirstPhysicalSigmaGoodOpenCenter
+open BiranII.OriginalAbsoluteFirstCenterOffSupportProj
+open reesAlgebra
+
+
+open BiranII.OriginalSecondOwnAffineReesOffCenterIso BiranII.OpenChartOffSupportSeam
+
+open BiranII.OriginalSecondOwnAffineOffCenterCartesian
+open BiranII.OriginalSecondRelativeGlueBase
+open BiranII.SecondRelativeReesFixedDiagram
+
+open BiranII.OriginalSecondRelativeReesPhysicalCharts
+open BiranII.SecondRelativeReesFixedGluing
+open BiranII.OriginalFirstCenterRelativeIndex
+open BiranII.OriginalPointedCoordinateGraph
+
+open BiranII.OriginalSecondRelativeReesBlowup
+open BiranII.OriginalSecondCenterPhysicalParameterZeroMarks
+
+open BiranII.OriginalSecondRelativeReesPhysicalCut
+open BiranII.OriginalSecondOwnAffineParameterZeroChart
+open BiranII.OriginalSecondOwnAffineReesParameterCutGraded
+open BiranII.OriginalSecondOwnAffineReesParameterCutProjCartesian
+open BiranII.SecondReesPhysicalCutCoverCore
+open BiranII.OriginalSecondRelativeReesPhysicalCutMarkedChart
+open BiranII.OriginalSecondRelativeReesPhysicalCutOffChart
+open BiranII.OriginalSecondCenterPhysicalParameterZeroCover
+
+open BiranII.OriginalFirstPrebaseStrictSurfaceImage BiranII.OriginalFirstPrebaseAbsoluteZeroSurfaceCartesian
+open BiranII.OriginalSurfaceAffineLabel
+open BiranII.SecondCutSchematicUnionOpenTest BiranII.SecondCutMarkedVerticalIdealZero
+open BiranII.OriginalFirstPhysicalFiniteUnionAmbientReadback
+
+local notation "Zb" => (BiranII.OriginalFirstCenterRelativeGlued.originalFirstGluedRees (π := π) (A := A) (v := v) (hv := hv) (I := I)
+  (p := p) (hbase := hbase) (hI := hI) (avoid := avoid) (owns := owns))
+local notation "za" => (parameterZero (k := k))
+local notation "m₀" => (pullback.fst Pu za)
+local notation "uY" => (originalFirstPrebaseAbsoluteZeroToSurface (π := π) (A := A) (v := v)
+  (hv := hv) (I := I) (p := p) (hbase := hbase) (hI := hI) (avoid := avoid) (owns := owns))
+local notation "emb" i:arg => (pullback.fst uY (p i) ≫ m₀)
+local notation "strictI" => (originalFirstPrebaseStrictSurfaceImageIdeal (π := π) (A := A)
+  (v := v) (hv := hv) (I := I) (p := p) (hbase := hbase) (hI := hI) (avoid := avoid) (owns := owns))
+local notation "ρi" i:arg => (originalSurfaceAffinePointCoeff (v := v i) (p := p i)
+  (π := π) (hp := owns i) (hv := hv i) (hpk := hbase i))
+
+open BiranII.OriginalSecondPhysicalSchematicCentralUnion BiranII.OriginalSecondPhysicalCentralVerticalDisjoint
+open BiranII.NativeFiniteSchematicUnionLineSections BiranII.NativeClosedLineDiagram
+open EPI.ActualOpenDualFrame Opposite
+
+open BiranII.OriginalSecondPhysicalSelectedSchematicCentralUnion
+
+open BiranII.OriginalSecondSelectedCentralNativeLineSections
+open BiranII.OriginalFirstWeightedVerticalGlobalAtlas BiranII.OriginalSecondHorizontalRegularAtlas
+open BiranII.SecondNativeWholeLineCofinalFrames
+open EPI.ActualNativeRegularIdealPullback EPI.ActualNativeFrameTransport
+open scoped BigOperators
+
+local notation "proj₁" => (BiranII.OriginalFirstCenterRelativeGlued.originalFirstGluedToProduct
+  (π := π) (A := A) (v := v) (hv := hv) (I := I)
+  (p := p) (hbase := hbase) (hI := hI) (avoid := avoid) (owns := owns))
+
+open BiranII.OriginalSecondWholeWeightedKCofinal BiranII.OriginalSecondSelectedCentralClosedIdealInputs
+open BiranII.SelectedClosedLineEqualizerCore
+
+open BiranII.OriginalSecondSelectedCentralWeightedLineSections
+open BiranII.OriginalSecondSelectedCentralVerticalRestriction
+open BiranII.OriginalSecondSelectedAttachingPrescribedJetDefect
+open BiranII.OriginalSecondSelectedVerticalPrescribedUpperJetSections
+open BiranII.NativeCanonicalBetaUpperReadback BiranII.NativeSelectedAttachingDefectComparison
+open BiranII.OriginalTauFirstPlaneLabels EPIPaperI.CriticalProjectiveX0WeightFrame
+attribute [local instance] MvPolynomial.gradedAlgebra
+open BiranII.OriginalSecondSelectedCentralWeightedPrescribedVerticalJets
+open BiranII.OriginalSecondPhysicalVerticalComponent
+open BiranII.NativeCentralCornerFromSelectedVerticalJets BiranII.NativeCentralMultiSeam BiranII.NativeSelectedClosedLineLinearEqualizer
+open BiranII.NativePushforwardGlobalSectionsCokernel
+open AlgebraicGeometry.Scheme.Modules
+/-! Same selected original family and all original labels (including zero old weights): actual
+corner inequality over k. Every local Bsel is the actual selected pullback, and bSel,w are the
+actual canonical marked plane arrows. Here δ is the ordered jet cokernel. The comparison with
+derived H¹ is a separate step. -/
+open BiranII.OriginalSecondSelectedVerticalPrescribedGammaJets BiranII.NativeCanonicalGammaJetComparison
+open TauCeti.AlgebraicGeometry.Scheme.Modules
+/-! Exact derived central-fibre lower corner. Keep the one original selected family, its actual
+local Bsel/L and actual old-line restriction map. Convert the ordered jet defect δ to the true
+native H¹ of the SAME actual Mlocal over the SAME actual rB; no witness b/w comparison is needed
+because the gamma result has neither. -/
+open BiranII.OriginalSecondSelectedStrictWeightedLine BiranII.OriginalSecondSelectedFixedMarkedLayerMaps
+open BiranII.NativeCentralFixedOuterDerivedCorner BiranII.NativeCentralFixedOuterLayerMap
+open BiranII.NativeIsoGroundGlobalSections BiranII.NativeAttachingBinaryProjectiveFractions
+open BiranII.OriginalFirstPlaneCoordinateWitness BiranII.ProjectiveLabelledHyperplaneMap
+open BiranII.NativeTopJetTraceMotion EPI.ActualSiteTensorSection
+open BiranII Module LinearMap
+theorem actual_original_second_selected_central_derived_local_data
+    [Finite (Σ i, Marks i)] [IsSeparated π] [IsIntegral Y] [Fintype ι] [DecidableEq ι] [Infinite k]
+    (t : R) (r : R →+* k) (M : ∀ i, Marks i → Entry i t r)
+    (h0 : Spec.map (CommRingCat.ofHom r) ≫ mu t = parameterZero (k := k))
+    (E : (physicalSecondReesBase R).Opens) [IsAffine E.toScheme]
+    (hEtBase : Etale (E.ι ≫ mu t))
+    (hPoint : Spec.map (CommRingCat.ofHom r) (⊥ : PrimeSpectrum k) ∈ E)
+    (hProper : IsProper Pu)
+    (hGood : E ≤ originalFirstPhysicalSigmaRosterGoodOpen
+      (π := π) (A := A) (v := v) (hv := hv) (I := I) (p := p) (hbase := hbase)
+      (hI := hI) (avoid := avoid) (owns := owns) t r M h0)
+    (coords0 : ∀ i : ι, MvPolynomial (Fin 2) k →ₐ[k] A i)
+    (hKer0 : ∀ i, RingHom.ker (AlgHom.toRingHom (ρi i)) =
+        Ideal.span (Set.range fun a : Fin 2 => coords0 i (MvPolynomial.X a)))
+    (hEtale0 : ∀ i, Etale (Spec.map (CommRingCat.ofHom (AlgHom.toRingHom (coords0 i)))))
+    [DecidableEq (Σ i, Marks i)]
+    (sH : Finset (Σ i, Marks i)) (nH : (Σ i, Marks i) → ℕ)
+    (dir : (Σ i, Marks i) → Fin 2 → k)
+    (hr : ∀ z : k, r (algebraMap k R z) = z)
+    (hAxes : ∀ (a : Σ i, Marks i) (j : Fin 2),
+      (M a.1 a.2).graph (Polynomial.C (coords0 a.1 (MvPolynomial.X j))) =
+        (M a.1 a.2).graph Polynomial.X * algebraMap k R (dir a j))
+    (nV : ι → ℕ)
+    (D₀ : Y.Modules) (hD₀ : HasNativeCofinalFrames D₀) :
+    let sV : Finset ι := Finset.univ
+    let S : Scheme.{u} := physicalSecondReesBase R
+    let X₀ : Scheme.{u} := pullback Pu (mu t)
+    let pX : X₀ ⟶ S := pullback.snd Pu (mu t)
+    let X' : Scheme.{u} := pullback pX E.ι
+    ∀ V : (Σ i, Marks i) → X'.affineOpens,
+      let U : (Σ i, Marks i) → X'.Opens := fun a => (V a).val
+      let W : X'.Opens := originalSecondRelativeOffOpen
+        (π := π) (A := A) (v := v) (hv := hv) (I := I) (p := p) (hbase := hbase)
+        (hI := hI) (avoid := avoid) (owns := owns) t r M E
+      let D : ReesChartData U W := originalSecondRelativePhysicalReesChartData
+        (π := π) (A := A) (v := v) (hv := hv) (I := I) (p := p) (hbase := hbase)
+        (hI := hI) (avoid := avoid) (owns := owns) t r M E V
+
+      let qE : (Σ i, Marks i) → (E.toScheme ⟶ X') := q t r M E
+      ∀ (hOwn : ∀ a, (⊤ : E.toScheme.Opens) ≤ (qE a) ⁻¹ᵁ (V a).val)
+        (hOther : ∀ a b, b ≠ a → Disjoint ((V a).val : Set ↥X') (Set.range (qE b))),
+      let G : GluedSecondRees D := originalSecondRelativeReesBlowup
+        (π := π) (A := A) (v := v) (hv := hv) (I := I) (p := p) (hbase := hbase)
+        (hI := hI) (avoid := avoid) (owns := owns) t r M h0 E V hOwn hOther
+      let pE : X' ⟶ E.toScheme := pullback.snd pX E.ι
+      let C : CommRingCat.{u} := Γ(E.toScheme, ⊤)
+      let uE : R →+* C := (originalPrincipalRatioCoeff E).hom
+      let JC : Ideal C := Ideal.span ({uE t} : Set C)
+      let K : CommRingCat.{u} := CommRingCat.of (C ⧸ JC)
+      let jC : C ⟶ K :=
+        ConcreteCategory.ofHom (C := CommRingCat) (X := C) (Y := K) (Ideal.Quotient.mk JC)
+      let g : CommRingCat.of k ⟶ K :=
+        ConcreteCategory.ofHom (C := CommRingCat) (X := CommRingCat.of k) (Y := K)
+          ((Ideal.Quotient.mk JC).comp (uE.comp (algebraMap k R)))
+      let sZero : Spec K ⟶ E.toScheme := Spec.map jC ≫ E.toScheme.isoSpec.inv
+      let F : Scheme.{u} := pullback pE sZero
+      let fBase : F ⟶ Spec K := pullback.snd pE sZero
+      let fCut : F ⟶ X' := pullback.fst pE sZero
+      let L : SecondPhysicalCut G.toFirst fCut := originalSecondRelativeReesPhysicalCut
+        (π := π) (A := A) (v := v) (hv := hv) (I := I) (p := p) (hbase := hbase)
+        (hI := hI) (avoid := avoid) (owns := owns) t r M h0 E V hOwn hOther
+      let B : (Σ i, Marks i) → CommRingCat.{u} := fun a => Γ(X', U a)
+      let cV : ∀ a, C ⟶ B a := fun a => originalSecondOwnAffineBaseCoeff (π := π)
+        (A := A) (v := v) (hv := hv) (I := I) (p := p) (hbase := hbase)
+        (hI := hI) (avoid := avoid) (owns := owns) t E (V a)
+      let J2 : ∀ a, Ideal (B a) := fun a => originalFirstPhysicalSecondAffineIdeal
+        (π := π) (A := A) (v := v) (hv := hv) (I := I) (p := p) (hbase := hbase)
+        (hI := hI) (avoid := avoid) (owns := owns) t r M E (V a)
+      let τV : ∀ a, B a := fun a => (cV a).hom (uE t)
+      let c : X' ⟶ Zb := pullback.fst pX E.ι ≫ pullback.fst Pu (mu t)
+      let Jv (i : ι) : X'.IdealSheafData := (emb i).ker.comap c
+      let I₀ : F.IdealSheafData := (strictI).comap (fCut ≫ c)
+      let axis (a : Σ i, Marks i) (j : Fin 2) : C := uE (algebraMap k R (dir a j))
+      ∀ (_hGraph : ∀ a, ∃ φ : MvPolynomial (Fin 2) C →+* B a,
+          J2 a = (RingHom.ker (MvPolynomial.eval (axis a))).map φ ∧
+          φ.comp (MvPolynomial.C : C →+* MvPolynomial (Fin 2) C) = (cV a).hom ∧ φ.Flat)
+        (_hReg : ∀ (a : Σ i, Marks i) (n : ℕ),
+        IsLeftRegular (Ideal.Quotient.mk ((J2 a) ^ n) (τV a)))
+        (_hCut : ∀ a : Σ i, Marks i,
+          fCut.ker.comap (V a).val.ι = (Jv a.1).comap (V a).val.ι),
+      let Istrict : L.obj.IdealSheafData := I₀.comap L.toFirstZero
+      let Inv (i : ι) : L.obj.IdealSheafData := ((Jv i).comap G.toFirst).comap L.toTotal
+      let JV : (Zb).IdealSheafData := ∏ i ∈ sV,
+        ((BiranII.OriginalFiniteSurfaceCenterOnOwnChart.originalSurfaceZeroRosterMark
+          (π := π) (p := p) (hbase := hbase) i).ker.comap proj₁) ^ nV i
+      let JH : G.obj.IdealSheafData := ∏ a ∈ sH, (((qE a).ker).comap G.toFirst) ^ nH a
+      let qV : G.obj ⟶ Zb := G.toFirst ≫ c
+      let fY : G.obj ⟶ Y := qV ≫ (proj₁ ≫ pullback.fst π (originalParameterProjection k))
+      let Dline : G.obj.Modules := (Scheme.Modules.pullback fY).obj D₀
+      let Vline : G.obj.Modules := (Scheme.Modules.pullback qV).obj JV.sheaf
+      let Ltrue : G.obj.Modules := TauCeti.SheafOfModules.tensorProduct G.obj.sheaf Dline
+        (TauCeti.SheafOfModules.tensorProduct G.obj.sheaf JH.sheaf Vline)
+      let N₀ : L.obj.Modules := (Scheme.Modules.pullback L.toTotal).obj Ltrue
+      ∀ (α : K ⟶ CommRingCat.of k)
+        (_hα : g ≫ α = 𝟙 (CommRingCat.of k))
+        (_hResidue : Spec.map α ≫ (sZero ≫ E.ι) = Spec.map (CommRingCat.ofHom r))
+        (_hOpen : IsOpenImmersion (Spec.map α)) (_hFlat : Flat (Spec.map α)),
+        let fZ := L.toFirstZero ≫ fBase
+        let Zk : Scheme.{u} := pullback fZ (Spec.map α)
+        let a : Zk ⟶ L.obj := pullback.fst fZ (Spec.map α)
+        let Isel : Zk.IdealSheafData := Istrict.comap a
+        let Jsel (i : ι) : Zk.IdealSheafData := (Inv i).comap a
+        let Mcentral : Zk.Modules := (Scheme.Modules.pullback a).obj N₀
+        let rZ := pullback.snd fZ (Spec.map α)
+        let _ : Y.Over (Spec (CommRingCat.of k)) := ⟨π⟩
+        let _ : Zk.Over (Spec (CommRingCat.of k)) := ⟨rZ⟩
+        let Ipre := strictI
+        let Ei (i : ι) : Scheme.{u} := pullback uY (p i)
+        let Eabs (i : ι) : Ei i ⟶ Zb := emb i
+        let PP := MvPolynomial.homogeneousSubmodule (Option (Fin 2)) k
+        let PPlane : Scheme.{u} := Proj PP
+        let _ : ∀ i, Finite (Marks i) := fun i =>
+          Finite.of_injective (fun mm => (⟨i,mm⟩ : Σ j, Marks j)) (by
+            intro a b h
+            exact eq_of_heq (Sigma.mk.inj_iff.mp h).2)
+        let _ : ∀ i, Fintype (Marks i) := fun i => Fintype.ofFinite (Marks i)
+        let FOwn (i : ι) : Finset (Marks i) := (Finset.univ : Finset (Marks i)).filter (fun mm : Marks i => (⟨i,mm⟩ : Σ j, Marks j) ∈ sH)
+        let coords (i : ι) : Marks i → k × k := fun mm => (dir ⟨i,mm⟩ 0,dir ⟨i,mm⟩ 1)
+        let hWeight (i : ι) : Marks i → ℕ := fun mm => nH ⟨i,mm⟩
+        HasNativeCofinalFrames Mcentral ∧ SelectedClosedLineEqualizer Isel Jsel Mcentral ∧
+        let Vbase (i : ι) : Scheme.{u} := (Jv i).subscheme
+        let eV (i : ι) : Vbase i ⟶ X' := (Jv i).subschemeι
+        let JG (i : ι) := (Jv i).comap G.toFirst
+        let bV (i : ι) : (JG i).subscheme ⟶ Vbase i :=
+          ((Jv i).comapIso G.toFirst).hom ≫ pullback.snd G.toFirst (eV i)
+        ∃ (vE : ∀ i, Vbase i ⟶ F), (∀ i, vE i ≫ fCut = eV i) ∧
+          let fE (i : ι) : Vbase i ⟶ Spec K := vE i ≫ fBase
+          let Bsel (i : ι) : Scheme.{u} := pullback (bV i ≫ fE i) (Spec.map α)
+          let gB (i : ι) : Bsel i ⟶ (JG i).subscheme := pullback.fst (bV i ≫ fE i) (Spec.map α)
+          let rB (i : ι) := pullback.snd (bV i ≫ fE i) (Spec.map α)
+          let IB (i : ι) : (Bsel i).IdealSheafData := Ipre.comap ((gB i ≫ (JG i).subschemeι) ≫ G.toFirst ≫ c)
+          let Mlocal (i : ι) : (Bsel i).Modules := (Scheme.Modules.pullback (gB i)).obj
+            ((Scheme.Modules.pullback (JG i).subschemeι).obj Ltrue)
+          let Esel (i : ι) : Scheme.{u} := pullback (fE i) (Spec.map α)
+          let eSel (i : ι) : Esel i ⟶ Vbase i := pullback.fst (fE i) (Spec.map α)
+          let Hsel (i : ι) : (Bsel i).IdealSheafData := (JH.comap (JG i).subschemeι).comap (gB i)
+          ∃ (bSel : ∀ i, Bsel i ⟶ Esel i) (lE : ∀ i, Vbase i ⟶ Ei i) (eP : ∀ i, Ei i ≅ PPlane),
+            (∀ i, IsPullback (gB i) (bSel i) (bV i) (eSel i) ∧
+              OriginalFirstPlaneCoordinates
+                (π := π) (A := A) (v := v) (hv := hv) (I := I) (p := p) (hbase := hbase)
+                (hI := hI) (avoid := avoid) (owns := owns) i (coords0 i) (hKer0 i) (eP i)) ∧
+            let w (i : ι) := (eSel i ≫ lE i) ≫ (eP i).hom
+            (∀ i, ActualCentralVerticalRestrictionSquare k rZ (rB i) Isel (Jsel i) (IB i) Mcentral (Mlocal i)) ∧
+            (∀ i, NativeCanonicalUpperJetSections k (rB i) (Mlocal i) (FOwn i) (coords i) (hWeight i) (nV i)) ∧
+            (∀ i, NativeAttachingJetDefectComparison k (rB i) (bSel i) (w i) (Hsel i) (IB i)
+               (Mlocal i) (FOwn i) (coords i) (hWeight i) (nV i)
+                ((eSel i ≫ lE i) ≫ Eabs i = (eSel i ≫ eV i) ≫ c)) ∧
+            (∀ i, NativeCanonicalGammaJetComparison k (rB i) (Mlocal i) (FOwn i) (coords i) (hWeight i) (nV i)) := by
+  classical
+  intro sV S X₀ pX X' V U W D qE hOwn hOther G pE C uE JC K jC g sZero F fBase fCut L
+    B cV J2 τV c Jv I₀ axis hGraph hReg hCut Istrict Inv JV JH qV fY Dline Vline Ltrue N₀ α hα hResidue hOpen hFlat
+    fZ Zk a Isel Jsel Mcentral rZ overY overZ Ipre Ei Eabs PP PPlane
+    finiteMarks fintypeMarks FOwn coords hWeight
+  let _ : Y.Over (Spec (CommRingCat.of k)) := overY
+  let _ : Zk.Over (Spec (CommRingCat.of k)) := overZ
+  let _ : ∀ i, Finite (Marks i) := finiteMarks
+  let _ : ∀ i, Fintype (Marks i) := fintypeMarks
+  obtain ⟨_haOpen,hFrame,hEq,hEach⟩ :=
+    actual_original_second_selected_central_weighted_prescribed_vertical_jets
+      (π := π) (A := A) (v := v) (hv := hv) (I := I) (p := p) (hbase := hbase)
+      (hI := hI) (avoid := avoid) (owns := owns) t r M h0 E hEtBase hPoint hProper hGood
+      coords0 hKer0 hEtale0 sH nH dir hr hAxes sV nV D₀ hD₀ V hOwn hOther hGraph hReg hCut α hα hResidue
+  refine ⟨hFrame,hEq,?_⟩
+  intro Vbase eV JG bV
+  have hVphys (i : ι) : ∃ vE : Vbase i ⟶ F, vE ≫ fCut = eV i := by
+    obtain ⟨j,hj,_e,_h₁,_h₂⟩ := actual_original_second_physical_vertical_component
+      (π := π) (A := A) (v := v) (hv := hv) (I := I) (p := p) (hbase := hbase)
+      (hI := hI) (avoid := avoid) (owns := owns) t r M h0 E i V hOwn hOther
+    exact ⟨j,hj⟩
+  choose vE hvE using hVphys
+  refine ⟨vE,hvE,?_⟩
+  intro fE Bsel gB rB IB Mlocal Esel eSel Hsel
+  have hData (i : ι) :
+      ∃ (bSel : Bsel i ⟶ Esel i) (lE : Vbase i ⟶ Ei i) (eP : Ei i ≅ PPlane),
+        (IsPullback (gB i) bSel (bV i) (eSel i) ∧
+          BiranII.OriginalFirstPlaneCoordinateWitness.OriginalFirstPlaneCoordinates
+            (π := π) (A := A) (v := v) (hv := hv) (I := I) (p := p) (hbase := hbase)
+            (hI := hI) (avoid := avoid) (owns := owns) i (coords0 i) (hKer0 i) eP) ∧
+        ActualCentralVerticalRestrictionSquare k rZ (rB i) Isel (Jsel i) (IB i) Mcentral (Mlocal i) ∧
+        NativeCanonicalUpperJetSections k (rB i) (Mlocal i) (FOwn i) (coords i) (hWeight i) (nV i) ∧
+        NativeAttachingJetDefectComparison k (rB i) bSel ((eSel i ≫ lE) ≫ eP.hom) (Hsel i) (IB i)
+          (Mlocal i) (FOwn i) (coords i) (hWeight i) (nV i) ((eSel i ≫ lE) ≫ Eabs i = (eSel i ≫ eV i) ≫ c) := by
+    obtain ⟨_eB,_eR,_hAmb,_hGround,_hIB,_hR,_hTri,hSq,hTail⟩ := hEach i (vE i) (hvE i)
+    have hi : i ∈ sV := Finset.mem_univ i
+    obtain ⟨hUpper,hDef⟩ := hTail hi
+    obtain ⟨bSel,lE,eP,_mZero,_mOwn,_mSel,hPB,hCoord,_hGroundP,_hGeom,_hIso,_hGroundW,
+      _hZero,_hOwnMark,_hSel,_hK,_hDisj,_hPrescribed,hDefect⟩ := hDef
+    exact ⟨bSel,lE,eP,⟨hPB,hCoord⟩,hSq,hUpper,hDefect⟩
+  choose bSel lE eP hGeom hSq hUpper hDefect using hData
+  refine ⟨bSel,lE,eP,hGeom,?_⟩
+  intro w
+  have hGamma (i : ι) : NativeCanonicalGammaJetComparison k (rB i) (Mlocal i)
+      (FOwn i) (coords i) (hWeight i) (nV i) :=
+    actual_original_selected_vertical_prescribed_gamma_jets
+      (π := π) (A := A) (v := v) (hv := hv) (I := I) (p := p) (hbase := hbase)
+      (hI := hI) (avoid := avoid) (owns := owns) hProper t r M h0 E i hEtBase hPoint hGood
+      sH nH dir D₀ hD₀ sV nV (Finset.mem_univ i) (coords0 i) (hKer0 i) (hEtale0 i) hr
+      (fun a j => hAxes ⟨i,a⟩ j) V hOwn hOther (fun a n => hReg ⟨i,a⟩ n) hCut hGraph
+      α hOpen hFlat (vE i) (hvE i) hα hResidue
+  exact ⟨hSq,hUpper,hDefect,hGamma⟩
+end
+end BiranII.OriginalSecondSelectedCentralDerivedLocalData

@@ -1,0 +1,146 @@
+import BiranIINativeFlatPulledWeightedDirectImage
+import BiranIINativeFlatPulledReesIntegral
+import BiranIINativeSelectedVerticalPrincipalAcyclicBasis
+import BiranIINativeLocalAcyclicPushforwardVanishing
+import BiranIINativeOpenExceptionalTwist
+import BiranIINativeWeightedLineDirectImage
+import EPIActualPullbackOpenFrame
+import Mathlib.AlgebraicGeometry.Noetherian
+
+/-! All higher vanishing on the actual flat-pulled marked Rees scheme,
+using the same marked and off-center Cartesian charts, exact mapped graph
+ideal, and actual pulled weighted ideal, not an independently selected
+blow-up. The actual principal acyclic basis and actual weighted direct
+image give the comparison with the same base weighted line. This does
+not assert field-extension cohomology, proper-flat Euler constancy, or
+vanishing of the base weighted line. -/
+namespace BiranII.NativeFlatPulledWeightedHigherVanishing
+open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace reesAlgebra
+open AlgebraicGeometry.Scheme.Modules TauCeti.AlgebraicGeometry.Scheme.Modules Scheme.IdealSheafData
+open EPI.ActualOpenDualFrame EPI.ActualSiteTensorSection
+open BiranII.OriginalFirstNativeExceptionalIdealSheaf
+open BiranII.NativeFlatPulledAffineChart BiranII.NativeFlatPulledReesCharts
+open BiranII.NativeFlatPulledWeightedIdeal BiranII.NativeFlatPulledGraphRegularPair
+open BiranII.NativeFlatPulledWeightedDirectImage BiranII.NativeFlatPulledReesIntegral
+open BiranII.NativeSelectedVerticalPrincipalAcyclicBasis BiranII.NativeLocalAcyclicPushforwardVanishing
+open BiranII.NativeOpenExceptionalTwist BiranII.NativeWeightedLineDirectImage
+open scoped AlgebraicGeometry nonZeroDivisors
+set_option autoImplicit false
+noncomputable section
+universe u w
+theorem actual_native_flat_pulled_weighted_higher_zero_iff
+    {T Y G : Scheme.{u}} [IsIntegral T] [IsLocallyNoetherian T] {ν : Type w}
+    (f : T ⟶ Y) [Flat f] [IsAffineHom f] (b : G ⟶ Y)
+    (D K₀ : Y.IdealSheafData) (U : ν → Y.affineOpens)
+    (W : Y.Opens) (hW : W = D.support.compl) (hCover : W ⊔ (⨆ i, (U i).val) = ⊤)
+    (l : ∀ i, Proj (grade (D.ideal (U i))) ⟶ G) (off : W.toScheme ⟶ G)
+    (H : ∀ i, IsPullback (Proj.toSpecCoeff (grade (D.ideal (U i)))) (l i) (U i).property.fromSpec b)
+    (Hoff : IsPullback (𝟙 W.toScheme) off W.ι b)
+    (C : Type u) [CommRing C] (axis : ν → Fin 2 → C)
+    (hGraphs : ∀ i, ∃ φ : MvPolynomial (Fin 2) C →+* Γ(Y,(U i).val),
+      D.ideal (U i) = (RingHom.ker (MvPolynomial.eval (axis i))).map φ ∧ φ.Flat)
+    (n : ν → ℕ)
+    (hK : ∀ i, K₀.comap (U i).property.fromSpec =
+      (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (D.ideal (U i))))).ker ^ n i)
+    (hKW : K₀.comap W.ι = ⊤)
+    (hNe : ((D.comap f).support.compl : Set ↥T).Nonempty)
+    (Q₀ : T.Modules) (hQ₀ : HasNativeCofinalFrames Q₀) (d : ℕ) :
+    let F := pullback b f
+    let p := pullback.snd b f
+    let K := K₀.comap f
+    let H' := K.comap p
+    ∀ (M : F.Modules) (_hM : HasNativeCofinalFrames M)
+      (_eM : M ≅ siteTensor ((Scheme.Modules.pullback p).obj Q₀) H'.sheaf),
+      Subsingleton (Cohomology M (d+2)) ↔
+        Subsingleton (Cohomology (siteTensor Q₀ K.sheaf) (d+2)) := by
+  classical
+  intro F p K H' M hM eM
+  obtain ⟨hP,_hStr,_hMap,⟨eImgH,_hι⟩⟩ :=
+    actual_native_flat_pulled_weighted_direct_image f b D K₀ U W hCover l off H Hoff C axis hGraphs n hK hKW
+  let _ : IsProper p := hP
+  let _ : IsLocallyNoetherian F := LocallyOfFiniteType.isLocallyNoetherian p
+  let _ : IsIntegral F :=
+    actual_native_flat_pulled_rees_integral f b D U W hW hCover l off H Hoff hNe
+  let Q (i : ν) := nativeFlatPulledAffineChart f (U i)
+  let B (i : ν) : CommRingCat.{u} := Γ(T,(Q i).V.val)
+  let J (i : ν) : Ideal (B i) := (D.ideal (U i)).map (Q i).coeff.hom
+  let j (i : ν) : Spec (B i) ⟶ T := (Q i).V.property.fromSpec
+  let W' := f ⁻¹ᵁ W
+  choose φ hJ hφ using hGraphs
+  let x (i : ν) (a : Fin 2) : B i :=
+    (Q i).coeff.hom (φ i (MvPolynomial.X a - MvPolynomial.C (axis i a)))
+  have hReg (i : ν) : Ideal.span (Set.range (x i)) = J i ∧
+      Ideal.span ({x i 0,x i 1} : Set (B i)) = J i ∧
+      x i 0 ∈ (B i)⁰ ∧ x i 1 ∈ (B i)⁰ ∧
+      Ideal.Quotient.mk (Ideal.span ({x i 0} : Set (B i))) (x i 1) ∈
+        ((B i) ⧸ Ideal.span ({x i 0} : Set (B i)))⁰ :=
+    actual_flat_pulled_graph_regular_pair (φ i) (hφ i) (Q i).coeff.hom (Q i).coeffFlat
+      (axis i) (D.ideal (U i)) (hJ i)
+  have hx (i : ν) (a : Fin 2) : x i a ∈ J i :=
+    (hReg i).1 ▸ Ideal.subset_span ⟨a,rfl⟩
+  have hOpenJ (i : ν) : IsOpenImmersion (j i) :=
+    IsAffineOpen.isOpenImmersion_fromSpec (show IsAffineOpen (Q i).V.val from (Q i).V.property)
+  have hChart (i : ν) : ∃ m : Proj (grade (J i)) ⟶ F,
+      IsPullback (Proj.toSpecCoeff (grade (J i))) m (j i) p := by
+    obtain ⟨m,_hm₁,_hm₂,Hm⟩ := actual_native_flat_pulled_rees_marked_chart f b D (U i) (Q i) (l i) (H i)
+    exact ⟨m,Hm⟩
+  choose m Hm using hChart
+  have hmOpen (i : ν) : IsOpenImmersion (m i) :=
+    MorphismProperty.of_isPullback (P := @IsOpenImmersion) (Hm i) (hOpenJ i)
+  have hRange (i : ν) : (j i).opensRange = f ⁻¹ᵁ (U i).val :=
+    (TopologicalSpace.Opens.ext ((Scheme.Hom.coe_opensRange (j i)).trans (Q i).V.property.range_fromSpec)).trans
+      (Q i).preimage_eq
+  have hCov : W' ⊔ (⨆ i, (j i).opensRange) = ⊤ := by
+    change f ⁻¹ᵁ W ⊔ (⨆ i, (j i).opensRange) = ⊤
+    rw [show (fun i => (j i).opensRange) = (fun i => f ⁻¹ᵁ (U i).val) from funext hRange,
+      ← Scheme.Hom.preimage_iSup,← Scheme.Hom.preimage_sup,hCover,Scheme.Hom.preimage_top]
+  obtain ⟨off',_ho₁,_ho₂,Ho⟩ := actual_native_pulled_rees_off_chart f b W off Hoff
+  have hK' (i : ν) : K.comap (j i) =
+      ofIdealTop (((J i) ^ n i).map (Scheme.ΓSpecIso (B i)).inv.hom) :=
+    actual_native_flat_pulled_weighted_base_on_chart f D K₀ (U i) (Q i) (n i) (hK i)
+  have hH (i : ν) : H'.comap (m i) = firstNativeExceptionalIdealSheaf (J i) ^ n i :=
+    actual_native_weighted_base_chart_exceptional_power p K (J i) (j i) (n i) (m i) (Hm i) (hK' i)
+  let _ : ∀ i, IsOpenImmersion (j i) := hOpenJ
+  let _ : ∀ i, IsOpenImmersion (m i) := hmOpen
+  have hI (i : ν) : (D.comap f).comap (j i) = Scheme.IdealSheafData.ofIdealTop
+      ((J i).map (Scheme.ΓSpecIso (B i)).inv.hom) :=
+    actual_native_flat_pulled_affine_ideal f D (U i) (Q i)
+  let OT := SheafOfModules.unit T.ringCatSheaf
+  let V := (Scheme.Modules.pullback p).obj Q₀
+  let eL : M ≅ siteTensor ((Scheme.Modules.pullback p).obj OT)
+      (siteTensor H'.sheaf V) :=
+    eM ≪≫ TauCeti.SheafOfModules.tensorProductComm F.sheaf V H'.sheaf ≪≫
+      (TauCeti.SheafOfModules.tensorProductUnitIsoLeft F.sheaf (siteTensor H'.sheaf V)).symm ≪≫
+      TauCeti.SheafOfModules.tensorProductCongrLeft F.sheaf
+        (N := siteTensor H'.sheaf V) (EPI.ActualPullbackOpenFrame.pullbackUnitIso p).symm
+  let eMM : M ≅ (Scheme.Modules.pullback (𝟙 F)).obj M :=
+    ((Scheme.Modules.pullbackId F).app M).symm
+  let eTw (i : ν) : (Scheme.Modules.pullback (m i)).obj
+      ((Scheme.Modules.pullback (𝟙 F)).obj H'.sheaf) ≅
+      Proj.twistingSheaf (grade (J i)) (n i : ℤ) :=
+    (Scheme.Modules.pullback (m i)).mapIso ((Scheme.Modules.pullbackId F).app H'.sheaf) ≪≫
+      Classical.choice (actual_native_open_exceptional_power_twist
+        (J i) (x i) (hx i) (hReg i).1 (m i) H' (n i) (hH i))
+  let Frame := {U' : T.Opens // Nonempty
+    (SheafOfModules.unit U'.toScheme.ringCatSheaf ≅ Q₀.restrict U'.ι)}
+  let Qopen : Frame → T.Opens := fun a => a.val
+  have hQopen : (⨆ i, Qopen i) = ⊤ := by
+    apply top_unique
+    intro y _hy
+    obtain ⟨U',_hU,hy,he⟩ := hQ₀ ⊤ y (Opens.mem_top y)
+    exact Opens.mem_iSup.mpr ⟨⟨U',he⟩,hy⟩
+  let eQopen (a : Frame) :
+      SheafOfModules.unit (Qopen a).toScheme.ringCatSheaf ≅ Q₀.restrict (Qopen a).ι :=
+    Classical.choice a.property
+  obtain ⟨E,_hE,_hPt,_hECov,hBasis,hAcyc⟩ :=
+    actual_selected_vertical_native_principal_acyclic_basis p (𝟙 F) p p (𝟙 T)
+      (Category.id_comp p) OT H'.sheaf M Q₀ (Iso.refl OT) eL M eMM hM
+      (D.comap f) hNe W' off' Ho B J x hx (fun i => (hReg i).1) (fun i => (hReg i).2.1)
+      j m Hm hCov hI n eTw Qopen hQopen eQopen
+  let Vbase : (Σ y : T, Γ(T,E y)) → T.Opens := fun a => T.basicOpen a.2
+  have hGlob := actual_native_pushforward_higher_zero_iff_of_basis p Vbase hBasis M hAcyc (d+1)
+  obtain ⟨ePush⟩ := actual_native_weighted_line_direct_image p Q₀ H' K M hQ₀ eM eImgH
+  exact hGlob.symm.trans (Scheme.Modules.subsingleton_cohomology_congr ePush (d+2))
+
+end
+end BiranII.NativeFlatPulledWeightedHigherVanishing

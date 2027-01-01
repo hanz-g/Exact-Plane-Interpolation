@@ -1,0 +1,9 @@
+import EPIPaperISexticOriginalCobleActualWAmbientOldGammaGeneratorScalarLiteralLayerSetup
+open Lean Lean.Meta Lean.Elab.Command
+namespace EPIPaperISexticProj.E0AlgebraicSpecialization
+set_option autoImplicit false
+set_option maxRecDepth 4096
+run_cmd
+  liftTermElabM do
+    admitStage10LiteralApplicationLeaf true 0
+end EPIPaperISexticProj.E0AlgebraicSpecialization

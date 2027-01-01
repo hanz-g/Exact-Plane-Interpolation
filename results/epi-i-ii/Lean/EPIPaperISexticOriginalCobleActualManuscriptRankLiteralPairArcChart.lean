@@ -1,0 +1,10 @@
+import EPIPaperISexticOriginalCobleActualManuscriptRankLiteralPairOperandSetup
+open Lean Lean.Meta Lean.Elab.Command
+namespace EPIPaperISexticProj.E0AlgebraicSpecialization
+set_option autoImplicit false
+set_option maxRecDepth 4096
+run_cmd
+  liftTermElabM do
+    admitActualNamedRankLiteralPairLeaf 0
+    admitActualNamedRankLiteralPairLeaf 1
+end EPIPaperISexticProj.E0AlgebraicSpecialization

@@ -1,0 +1,203 @@
+import BiranIIOriginalPhysicalQuadraticSelectedFamilyProperFlatFromAffineMarks
+import BiranIINativeOriginalDncRelativeCartierGenerators
+import Lean.Elab.Command
+
+/-! The fixed physical packet receiver opens the exact checked quadratic
+proper-flat native witness schema as rigid variables,
+uses actual hEach native graph equations to recover the true individual
+vertical and horizontal Cartier generator proofs of the identical original
+marked glued family. No l is chosen here, no changed or assumed Cartier data. -/
+namespace BiranII.OriginalQuadraticFixedPhysicalCartier
+open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
+open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.LineBundleClass
+open scoped AlgebraicGeometry
+set_option autoImplicit false
+noncomputable section
+universe u w w'
+
+end
+
+open Lean Lean.Meta Lean.Elab Lean.Elab.Command
+
+private def findRaw? (xs : Array Expr) (n : Name) : MetaM (Option Expr) := do
+  for x in xs.reverse do
+    let d ← x.fvarId!.getDecl
+    let m := d.userName.eraseMacroScopes
+    if m == n || m == Name.mkSimple ("_" ++ n.toString) ||
+      n == Name.mkSimple ("_" ++ m.toString) then return some x
+  return none
+
+private def getRaw (xs : Array Expr) (n : Name) : MetaM Expr := do
+  match ← findRaw? xs n with
+  | some x => pure x
+  | none => throwError "Original numeric actual raw operand missing: {n}"
+
+private def kernelCheckRaw (e : Expr) : MetaM Unit := do
+  match Lean.Kernel.check (← getEnv) (← getLCtx) e with
+  | .ok _ => pure ()
+  | .error ex => throwError "Actual numeric kernel precheck: {ex.toMessageData (← getOptions)}"
+
+private def rawAnd (t p : Expr) : MetaM (Expr × Expr × Expr × Expr) := do
+  let t ← whnf t
+  unless t.getAppFn.isConstOf ``And do throwError "Expected exact original physical conjunction"
+  let a := t.getAppArgs
+  let l := a[0]!
+  let r := a[1]!
+  return (l,r,mkAppN (mkConst ``And.left) #[l,r,p],mkAppN (mkConst ``And.right) #[l,r,p])
+
+private def rawLeft (pf : Expr) : MetaM Expr := do
+  let (_,_,l,_) ← rawAnd (← inferType pf) pf
+  return l
+
+private def rawRight (pf : Expr) : MetaM Expr := do
+  let (_,_,_,r) ← rawAnd (← inferType pf) pf
+  return r
+
+private abbrev RawResult := Expr × Expr
+
+private def physicalNames : Array Name :=
+  #[`hProper,`hEt,`hRead,`hEtCommon,`hRegT,`hβr,`hr,`hM,`hAxes,
+    `he,`hGoodD,`hδ,`hCover,`hOverlap,`hEach,`hEtBase,`hPointE,`hGood,
+    `hα,`hPoint,`hOpen,`hFlat,`hGproper,`hFproper,`hGflat,`hTflat,`hrZ]
+
+private def witnessName (n : Name) : Name :=
+  match n.eraseMacroScopes with
+  | `_hForeign => `hForeign
+  | `_hED => `hED
+  | m => m
+
+/-- Open the *actual* checked properflat witness schema, without reducing
+    any chosen witnesses.  These exact native inputs are proved by the
+    properflat theorem; a separate fixed-schema caller supplies them. -/
+private partial def openSelectedPhysical (ty : Expr) (xs : Array Expr)
+    (j nw : Nat) (k : Array Expr → MetaM RawResult) : MetaM RawResult := do
+  match ty.consumeMData with
+  | .letE n t v b nd =>
+    withLetDecl n t v (fun x => openSelectedPhysical (b.instantiate1 x) (xs.push x) j nw k) (nondep := nd)
+  | .forallE .. =>
+    unless j == physicalNames.size && nw == 14 do
+      throwError "Unexpected actual properflat physical packet endpoint: {j} fields/{nw} witnesses"
+    withLocalDecl `hAll .default ty fun x => k (xs.push x)
+  | t =>
+    if t.getAppFn.isConstOf ``Exists then
+      let a := t.getAppArgs
+      let .lam n dom body _ := a[1]!.consumeMData | throwError "Actual properflat existential binder missing"
+      withLocalDecl (witnessName n) .default dom fun x =>
+        openSelectedPhysical (body.instantiate1 x) (xs.push x) j (nw+1) k
+    else if t.getAppFn.isConstOf ``And then
+      unless j < physicalNames.size do throwError "Extra unknown actual physical conjunction"
+      let a := t.getAppArgs
+      withLocalDecl physicalNames[j]! .default a[0]! fun x =>
+        openSelectedPhysical a[1]! (xs.push x) (j+1) nw k
+    else throwError "Actual properflat physical packet not an existential/conjunction/terminal"
+
+private def actualGraphs (ctx : Array Expr) (ty : Expr) (both : Bool) : MetaM Expr := do
+  forallTelescopeReducing ty fun as res => do
+    unless as.size == 1 do throwError "Expected original one-label graph predicate"
+    let hEach ← getRaw ctx `hEach
+    let hEx ← rawLeft (mkApp hEach as[0]!)
+    let φ ← mkAppM ``Classical.choose #[hEx]
+    let hφ ← mkAppM ``Classical.choose_spec #[hEx]
+    let r ← rawRight hφ
+    let hJ ← rawLeft r
+    let h := if both then none else some hJ
+    let h ← match h with
+      | some z => pure z
+      | none => do
+        let rr ← rawRight r
+        let rrr ← rawRight rr
+        let hEt ← rawLeft rrr
+        mkAppM ``And.intro #[hJ,hEt]
+    let res ← whnf res
+    unless res.getAppFn.isConstOf ``Exists do throwError "Expected exact native graph existential"
+    let a := res.getAppArgs
+    let pf := mkAppN (mkConst ``Exists.intro res.getAppFn.constLevels!) #[a[0]!,a[1]!,φ,h]
+    mkLambdaFVars as pf
+
+private def remapCart (ctx : Array Expr) (n : Name) (ty : Expr) (bi : BinderInfo) : MetaM Expr := do
+  let n := witnessName n
+  if bi.isInstImplicit then
+    if n == `hCoord then getRaw ctx `hCoord else synthInstance ty
+  else match n with
+    | `R => inferType (← getRaw ctx `t)
+    | `r => mkAppM ``CommRingCat.Hom.hom #[← getRaw ctx `r]
+    | `V => getRaw ctx `V'
+    | `hOther | `_hOther => getRaw ctx `hForeign
+    | `hGraph | `_hGraph => actualGraphs ctx ty false
+    | _ => getRaw ctx n
+
+private partial def applyCart (fn ty : Expr) (args ctx : Array Expr) : MetaM RawResult := do
+  match ty.consumeMData with
+  | .forallE n dom body bi =>
+    let x ← remapCart ctx n.eraseMacroScopes dom bi
+    applyCart fn (body.instantiate1 x) (args.push x) ctx
+  | .letE _ _ v body _ => applyCart fn (body.instantiate1 v) args ctx
+  | t => return (t,mkAppN fn args)
+
+/-- Read only the two genuine Cartier generator proofs, leaving the
+    already-proved full weighted-line statement untouched in its donor. -/
+private def readCartProofs (ty proof : Expr) : MetaM RawResult := do
+  let ty ← whnf ty
+  unless ty.getAppFn.isConstOf ``Exists do throwError "Expected actual original vertical Cartier witness"
+  let a := ty.getAppArgs
+  let .lam _ hVTy vBody _ := a[1]!.consumeMData | throwError "Actual vertical Cartier binder missing"
+  let hV := mkAppN (mkConst ``Classical.choose ty.getAppFn.constLevels!) #[a[0]!,a[1]!,proof]
+  let hRest := mkAppN (mkConst ``Classical.choose_spec ty.getAppFn.constLevels!) #[a[0]!,a[1]!,proof]
+  let hRestTy ← whnf (vBody.instantiate1 hV)
+  unless hRestTy.getAppFn.isConstOf ``Exists do throwError "Expected actual original horizontal Cartier witness"
+  let b := hRestTy.getAppArgs
+  let .lam _ hHTy _ _ := b[1]!.consumeMData | throwError "Actual horizontal Cartier binder missing"
+  let hH := mkAppN (mkConst ``Classical.choose hRestTy.getAppFn.constLevels!) #[b[0]!,b[1]!,hRest]
+  return (mkApp2 (mkConst ``And) hVTy hHTy,
+    mkAppN (mkConst ``And.intro) #[hVTy,hHTy,hV,hH])
+
+private def bindRigidFinite (cart cartTy : Expr) (ctx : Array Expr) : MetaM RawResult := do
+  let ι ← getRaw ctx `ι
+  let dir ← getRaw ctx `dir
+  let .forallE _ sigmaTy _ _ := (← whnf (← inferType dir)).consumeMData
+    | throwError "Actual original marked direction domain missing"
+  let ft ← mkAppOptM ``Fintype.ofFinite #[some ι,none]
+  let fs ← mkAppOptM ``Fintype.ofFinite #[some sigmaTy,none]
+  let ftTy ← inferType ft
+  let fsTy ← inferType fs
+  withLetDecl `actualFiniteCenters ftTy ft fun fti =>
+    withLetDecl `actualFiniteMarks fsTy fs fun fts => do
+      let ctx := ctx ++ #[fti,fts]
+      let (t,p) ← applyCart cart cartTy #[] ctx
+      let (ct,cp) ← readCartProofs t p
+      return (← mkForallFVars ctx ct (usedLetOnly := true) (generalizeNondepLet := false),
+        ← mkLambdaFVars ctx cp (usedLetOnly := true) (generalizeNondepLet := false))
+
+private partial def actualFixedPacketPrefix (ty : Expr) (ctx : Array Expr)
+    (cart cartTy : Expr) : MetaM RawResult := do
+  match ty.consumeMData with
+  | .forallE n dom body bi =>
+    withLocalDecl n bi dom fun x =>
+      actualFixedPacketPrefix (body.instantiate1 x) (ctx.push x) cart cartTy
+  | .letE n t v body nd =>
+    withLetDecl n t v (fun x =>
+      actualFixedPacketPrefix (body.instantiate1 x) (ctx.push x) cart cartTy) (nondep := nd)
+  | t =>
+    openSelectedPhysical t ctx 0 0 fun fixed =>
+      bindRigidFinite cart cartTy fixed
+
+set_option maxRecDepth 4096 in
+run_cmd do
+  let f ← getConstInfo ``BiranII.OriginalPhysicalQuadraticSelectedFamilyProperFlatFromAffineMarks.actual_original_physical_quadratic_selected_family_proper_flat_from_affine_marks
+  let c ← getConstInfo ``BiranII.NativeOriginalDncRelativeCartierGenerators.actual_native_original_dnc_relative_cartier_generators
+  let levels := f.levelParams
+  unless c.levelParams.all levels.contains do
+    throwError "Actual original numeric donors have differing universe parameters"
+  let cc := mkConst c.name (c.levelParams.map Level.param)
+  let (ty,proof) ← liftTermElabM <| actualFixedPacketPrefix f.type #[] cc c.type
+  unless !ty.hasFVar && !ty.hasLooseBVars && !ty.hasMVar &&
+      !proof.hasFVar && !proof.hasLooseBVars && !proof.hasMVar do
+    throwError "Actual numeric genuine chosen family not closed"
+  liftTermElabM <| do
+    kernelCheckRaw ty
+    kernelCheckRaw proof
+  liftCoreM <| addDecl (.thmDecl {
+    name := `BiranII.OriginalQuadraticFixedPhysicalCartier.actual_original_quadratic_fixed_physical_cartier
+    levelParams := levels, type := ty, value := proof })
+
+end BiranII.OriginalQuadraticFixedPhysicalCartier

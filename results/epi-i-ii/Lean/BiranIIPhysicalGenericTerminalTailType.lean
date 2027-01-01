@@ -1,0 +1,6 @@
+import BiranIIPhysicalGenericTerminalNormalizedPack
+namespace BiranII.PhysicalGenericTerminalTailType
+open Lean Lean.Meta Lean.Elab Lean.Elab.Term Lean.Elab.Command
+open BiranII.PhysicalGenericTerminalNormalizedPack
+run_cmd emitRawNormalizedTail `BiranII.PhysicalGenericTerminalTailType.actual_terminal_raw_suffix_type
+end BiranII.PhysicalGenericTerminalTailType

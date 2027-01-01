@@ -1,0 +1,6 @@
+import BiranIIPhysicalGenericTerminalNormalizedPack
+namespace BiranII.PhysicalGenericTerminalTailNumericProof
+open Lean Lean.Meta Lean.Elab Lean.Elab.Term Lean.Elab.Command
+open BiranII.PhysicalGenericTerminalNormalizedPack
+run_cmd emitNumericTailProof `BiranII.PhysicalGenericTerminalTailNumericProof.actual_terminal_numeric_suffix
+end BiranII.PhysicalGenericTerminalTailNumericProof

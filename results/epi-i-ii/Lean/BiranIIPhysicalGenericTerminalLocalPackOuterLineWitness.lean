@@ -1,0 +1,15 @@
+import BiranIIPhysicalGenericTerminalLocalPackOuterLineWitnessType
+import BiranIIPhysicalGenericTerminalLocalPackOuterIdealWitness
+
+/-! Recover Mcentral with Isel and the same inner centre. -/
+namespace BiranII.PhysicalGenericTerminalLocalPackOuterLineWitness
+open Lean Lean.Elab Lean.Elab.Command
+open BiranII.PhysicalGenericTerminalNamedRawOneWitness
+set_option autoImplicit false
+run_cmd do
+  emitRawOneWitness
+    `BiranII.PhysicalGenericTerminalLocalPackOuterLineWitness.actual_terminal_pack_outer_line_witness
+    ``BiranII.PhysicalGenericTerminalLocalPackOuterLineWitnessType.actual_terminal_raw_outer_line_witness_type
+    `Mcentral
+    ``BiranII.PhysicalGenericTerminalLocalPackOuterIdealWitness.actual_terminal_pack_outer_ideal_witness
+end BiranII.PhysicalGenericTerminalLocalPackOuterLineWitness

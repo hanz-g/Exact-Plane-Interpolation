@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.lean text eol=lf
+results/epi-i-ii/Lean/EPI/FiveData/** linguist-generated=true
+results/epi-i-ii/Lean/EPI/OrbitData/** linguist-generated=true
+results/epi-i-ii/Lean/EPI/MiddleData/** linguist-generated=true
+results/epi-i-ii/Lean/EPI/Rectangle/** linguist-generated=true
+results/epi-i-ii/Lean/EPI/Cert/** linguist-generated=true
+results/epi-i-ii/Comparator/I_II/statement.jsonl linguist-generated=true
+results/epi-i-ii/checks/public-names.txt linguist-generated=true

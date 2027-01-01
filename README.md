@@ -13,7 +13,11 @@ The [joint theorem for I–II](results/epi-i-ii/README.md) is `EPI.I_II.simultan
 
 The [guide to the six projections](results/epi-i-ii/README.md#using-the-theorem) explains the hypotheses and links to the statements before expansion. The [supplementary results](results/epi-i-ii/Statements.md#supplementary-results) include the fixed-frame construction for I.2.6.
 
+GitHub truncates some large directory listings. Follow the links in the [manuscript index](results/epi-i-ii/Statements.md) to open individual proofs, or clone the repository to browse the full source tree.
+
 ## Getting started
+
+The source files for I–II occupy about 1 GB, including the numerical certificates. A full build requires substantial additional disk space, memory and time. To read the statements without building, start with the [joint theorem](results/epi-i-ii/Lean/EPI/I_II/Explicit.lean) and the [guide to its six components](results/epi-i-ii/README.md#using-the-theorem).
 
 Run the following commands at the repository root with the [pinned Lean toolchain](lean-toolchain). The first build needs access to the dependencies in the [Lake manifest](lake-manifest.json).
 
